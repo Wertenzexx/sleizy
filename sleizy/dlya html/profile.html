@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bloody Dashboard — Личный Кабинет</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root { 
+            --red: #e30707; --dark: #0f0f0f; --bg: #f0f2f5; 
+            --sidebar: #ffffff; --verify: #0095f6; 
+        }
+        body { background: var(--bg); font-family: 'Inter', sans-serif; color: #333; }
+
+        #toast-container { position: fixed; top: 20px; right: 20px; z-index: 10000; }
+        .bloody-toast {
+            background: var(--dark); color: white; padding: 16px 20px; border-radius: 12px;
+            margin-bottom: 10px; display: flex; align-items: center; gap: 12px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2); border-left: 5px solid var(--red);
+            animation: slideIn 0.3s ease;
+        }
+        @keyframes slideIn { from { transform: translateX(100%); } to { transform: translateX(0); } }
+
+        .sidebar { width: 280px; height: 100vh; background: var(--sidebar); position: fixed; border-right: 1px solid #ddd; padding: 40px 20px; }
+        .nav-link-custom { 
+            display: flex; align-items: center; padding: 14px 18px; border-radius: 12px; 
+            color: #555; text-decoration: none; font-weight: 600; margin-bottom: 8px; transition: 0.2s;
+            cursor: pointer; border: none; background: none; width: 100%; text-align: left;
+        }
+        .nav-link-custom:hover, .nav-link-custom.active { background: #fff1f1; color: var(--red); }
+
+        .main-content { margin-left: 280px; padding: 40px; }
+        .profile-header { background: white; border-radius: 24px; padding: 35px; display: flex; align-items: center; gap: 30px; box-shadow: 0 4px 20px rgba(0,0,0,0.05); }
+        .profile-avatar { width: 120px; height: 120px; border-radius: 35px; object-fit: cover; border: 4px solid #f8f9fa; background: #eee; }
+        
+        .stat-card { background: white; border-radius: 20px; padding: 25px; box-shadow: 0 4px 15px rgba(0,0,0,0.03); margin-bottom: 20px; }
+        .list-item-custom { display: flex; justify-content: space-between; align-items: center; padding: 15px; border-bottom: 1px solid #f0f0f0; }
+                .item-preview { width: 55px; height: 55px; border-radius: 12px; object-fit: cover; margin-right: 15px; background: #f8f9fa; }
+
+        .xp-bar-container { background: #eee; height: 10px; border-radius: 10px; margin-top: 10px; overflow: hidden; }
+        .xp-bar-fill { background: linear-gradient(90deg, var(--red), #ff4d4d); height: 100%; width: 0%; transition: 1s; }
+
+        .btn-bloody { background: var(--red); color: white; border: none; padding: 12px 20px; border-radius: 12px; font-weight: 700; transition: 0.3s; }
+        .d-none { display: none !important; }
+
+        /* Стили для отзывов */
+        .review-card { border-left: 4px solid var(--red); padding: 15px; background: #fdfdfd; border-radius: 10px; margin-bottom: 15px; }
+        .rating-stars { color: #f1c40f; font-size: 0.9rem; }
+    </style>
+</head>
+<body>
+
+<div id="toast-container"></div>
+
+<div id="main-body-content">
+    <div class="sidebar">
+        <div class="mb-5 text-center"><h2 class="fw-bold text-danger">BLOODY.</h2></div>
+        <div class="nav flex-column">
+            <button class="nav-link-custom active" onclick="showTab('main', this)"><i class="fas fa-columns me-2"></i> Профиль</button>
+            <button class="nav-link-custom" onclick="showTab('favs', this)"><i class="fas fa-heart me-2"></i> Избранное</button>
+            <button class="nav-link-custom" onclick="showTab('my-items', this)"><i class="fas fa-store me-2"></i> Мои товары</button>
+            <button class="nav-link-custom" onclick="showTab('reviews', this)"><i class="fas fa-star me-2"></i> Отзывы</button>
+            <button class="nav-link-custom" onclick="showTab('settings', this)"><i class="fas fa-user-cog me-2"></i> Настройки</button>
+            <button onclick="logout()" class="nav-link-custom mt-5 text-muted"><i class="fas fa-sign-out-alt me-2"></i> Выход</button>
+        </div>
+    </div>
+
+    <div class="main-content">
+        <!-- HEADER -->
+        <div class="profile-header mb-4">
+            <img src="" id="displayAvatar" class="profile-avatar shadow-sm">
+            <div class="flex-grow-1">
+                <h1 id="displayUserName" class="fw-bold m-0">...</h1>
+                <div class="xp-bar-container" style="max-width: 400px;">
+                    <div class="xp-bar-fill" id="xpBar"></div>
+                </div>
+            </div>
+            <button class="btn btn-bloody shadow-sm" onclick="claimDaily()"><i class="fas fa-gift"></i> Бонус</button>
+        </div>
+
+        <!-- ТАБ: ОБЗОР -->
+        <div id="tab-main" class="tab-content">
+            <div class="stat-card" style="max-width: 350px;">
+                <div class="text-muted small fw-bold">БАЛАНС</div>
+                <div class="h2 fw-bold text-danger" id="ui-balance">0 ₽</div>
+                <hr>
+                <div class="text-muted small mt-2">
+                    <i class="fas fa-calendar-alt me-1"></i> Регистрация: <span id="ui-reg-date" class="fw-bold text-dark">...</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- ТАБ: ИЗБРАННОЕ -->
+        <div id="tab-favs" class="tab-content d-none">
+            <div class="stat-card"><h4>Избранное</h4><div id="favorites-list"></div></div>
+        </div>
+
+        <!-- ТАБ: МОИ ТОВАРЫ -->
+        <div id="tab-my-items" class="tab-content d-none">
+            <div class="stat-card">
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <h4 class="fw-bold m-0">Выставленные товары</h4>
+                    <button class="btn btn-sm btn-dark" onclick="showTab('add-item')">+ Продать товар</button>
+                </div>
+                <div id="my-listings-list"></div>
+            </div>
+        </div>
+
+        <!-- ТАБ: ДОБАВИТЬ ТОВАР -->
+        <div id="tab-add-item" class="tab-content d-none">
+            <div class="stat-card">
+                <h4 class="fw-bold mb-4">Выставить товар на продажу</h4>
+                <div class="row">
+                    <div class="col-md-6">
+                        <label class="small fw-bold">НАЗВАНИЕ</label>
+                        <input type="text" id="item-name" class="form-control mb-3" placeholder="Напр: Скин Драгон Лор">
+                        <label class="small fw-bold">ЦЕНА (₽)</label>
+                        <input type="number" id="item-price" class="form-control mb-3" placeholder="500">
+                        <label class="small fw-bold">URL КАРТИНКИ</label>
+                        <input type="text" id="item-img" class="form-control mb-4" placeholder="https://...">
+                        <button class="btn btn-bloody w-100" onclick="postNewItem()">Опубликовать на главной</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ТАБ: ОТЗЫВЫ -->
+        <div id="tab-reviews" class="tab-content d-none">
+            <div class="row">
+                <div class="col-md-8">
+                    <div class="stat-card">
+                        <h4 class="fw-bold mb-4">Отзывы покупателей</h4>
+                        <div id="reviews-container">
+                            <!-- Отзывы будут тут -->
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="stat-card">
+                        <h5>Оставить отзыв</h5>
+                        <div class="mb-3">
+                            <label class="small fw-bold">Оценка</label>
+                            <select id="rev-rating" class="form-select">
+                                <option value="5">⭐⭐⭐⭐⭐ (5/5)</option>
+                                <option value="4">⭐⭐⭐⭐ (4/5)</option>
+                                <option value="3">⭐⭐⭐ (3/5)</option>
+                                <option value="2">⭐⭐ (2/5)</option>
+                                <option value="1">⭐ (1/5)</option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label class="small fw-bold">Комментарий</label>
+                            <textarea id="rev-text" class="form-control" rows="3" placeholder="Все круто, спасибо!"></textarea>
+                        </div>
+                        <button class="btn btn-dark w-100" onclick="addReview()">Отправить</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ТАБ: НАСТРОЙКИ -->
+        <div id="tab-settings" class="tab-content d-none">
+            <div class="row g-4">
+                <div class="col-md-6">
+                    <div class="stat-card">
+                        <h5>Профиль</h5>
+                        <input type="text" id="new-username" class="form-control mb-2" placeholder="Ник">
+                        <input type="text" id="new-avatar" class="form-control mb-3" placeholder="URL аватара">
+                        <button class="btn btn-dark w-100" onclick="updateProfile()">Сохранить</button>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="stat-card">
+                        <h5>Безопасность</h5>
+                        <input type="password" id="old-pass" class="form-control mb-2" placeholder="Старый пароль">
+                        <input type="password" id="new-pass" class="form-control mb-3" placeholder="Новый пароль">
+                        <button class="btn btn-bloody w-100" onclick="updatePassword()">Сменить пароль</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<script>
+    // ВСПОМОГАТЕЛЬНЫЕ ФУНКЦИИ
+    function showToast(message, type = 'success') {
+        const container = document.getElementById('toast-container');
+        const toast = document.createElement('div');
+        toast.className = 'bloody-toast';
+        toast.style.borderLeftColor = type === 'success' ? '#2ecc71' : '#e30707';
+        toast.innerHTML = `<i class="fas fa-info-circle"></i> <span>${message}</span>`;
+        container.appendChild(toast);
+        setTimeout(() => { toast.style.opacity = '0'; setTimeout(() => toast.remove(), 400); }, 3000);
+    }
+
+    // ПРОВЕРКА ВХОДА
+    window.addEventListener('DOMContentLoaded', () => {
+        if (localStorage.getItem('isLoggedIn') !== 'true') {
+            document.getElementById('main-body-content').style.display = 'none';
+            showToast("Вы не зарегистрированы!", "error");
+            setTimeout(() => { window.location.href = 'siklo.html'; }, 2000);
+        } else {
+            loadProfile();
+        }
+    });
+
+    function loadProfile() {
+        let user = JSON.parse(localStorage.getItem('bloody_user'));
+        
+        // --- ДОБАВЛЕНИЕ ДАТЫ РЕГИСТРАЦИИ ---
+        if (!user.regDate) {
+            user.regDate = new Date().toLocaleDateString(); // Ставим текущую дату, если нет
+            localStorage.setItem('bloody_user', JSON.stringify(user));
+        }
+        
+        document.getElementById('displayUserName').textContent = user.username;
+        document.getElementById('displayAvatar').src = user.avatar || 'https://via.placeholder.com/120';
+        document.getElementById('ui-balance').textContent = (localStorage.getItem('balance') || 0) + " ₽";
+        document.getElementById('ui-reg-date').textContent = user.regDate;
+        
+        const xp = user.xp || 0;
+        document.getElementById('xpBar').style.width = (xp % 1000) / 10 + "%";
+
+        renderFavorites();
+        renderMyItems();
+        renderReviews();
+    }
+
+    // ЛОГИКА ОТЗЫВОВ
+    function renderReviews() {
+        const container = document.getElementById('reviews-container');
+        const reviews = JSON.parse(localStorage.getItem('user_reviews') || "[]");
+
+        if (reviews.length === 0) {
+            container.innerHTML = '<p class="text-muted">У вас пока нет отзывов.</p>';
+            return;
+        }
+
+        container.innerHTML = reviews.reverse().map(rev => `
+            <div class="review-card">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <span class="fw-bold small text-muted">${rev.date}</span>
+                    <span class="rating-stars">${'⭐'.repeat(rev.rating)}</span>
+                </div>
+                <div class="fw-bold mb-1">Покупатель #${rev.id.toString().slice(-4)}</div>
+                <div class="text-secondary small">${rev.text}</div>
+            </div>
+        `).join('');
+    }
+
+    function addReview() {
+        const text = document.getElementById('rev-text').value;
+        const rating = document.getElementById('rev-rating').value;
+
+        if (!text) return showToast("Напишите текст отзыва!", "error");
+
+        const reviews = JSON.parse(localStorage.getItem('user_reviews') || "[]");
+        reviews.push({
+            id: Date.now(),
+            text: text,
+            rating: parseInt(rating),
+            date: new Date().toLocaleDateString()
+        });
+
+        localStorage.setItem('user_reviews', JSON.stringify(reviews));
+        document.getElementById('rev-text').value = '';
+        showToast("Отзыв успешно добавлен!");
+        renderReviews();
+    }
+
+    // БОНУС РАЗ В 24 ЧАСА
+    function claimDaily() {
+        const lastClaim = localStorage.getItem('lastBonusClaim');
+        const now = Date.now();
+        const dayInMs = 24 * 60 * 60 * 1000;
+
+        if (lastClaim && now - lastClaim < dayInMs) {
+            const timeLeft = dayInMs - (now - lastClaim);
+            const hoursLeft = Math.ceil(timeLeft / (1000 * 60 * 60));
+            showToast(`Бонус уже получен! Ждите еще ${hoursLeft} ч.`, "error");
+            return;
+        }
+
+        let bal = parseInt(localStorage.getItem('balance') || 0);
+        localStorage.setItem('balance', bal + 500);
+        localStorage.setItem('lastBonusClaim', now);
+        showToast("Вы получили бонус 500 ₽!");
+        loadProfile();
+    }
+
+    // ВЫСТАВИТЬ ТОВАР
+    function postNewItem() {
+        const name = document.getElementById('item-name').value;
+        const price = document.getElementById('item-price').value;
+        const img = document.getElementById('item-img').value;
+        const user = JSON.parse(localStorage.getItem('bloody_user'));
+
+        if (!name || !price) return showToast("Заполните поля!", "error");
+
+        const newItem = {
+            id: Date.now(),
+            name: name,
+            price: price,
+            image: img || 'https://via.placeholder.com/150',
+            owner: user.username,
+            date: new Date().toLocaleDateString()
+        };
+
+        let market = JSON.parse(localStorage.getItem('global_market') || "[]");
+        market.push(newItem);
+        localStorage.setItem('global_market', JSON.stringify(market));
+
+        showToast("Товар выставлен на продажу!");
+        
+        document.getElementById('item-name').value = '';
+        document.getElementById('item-price').value = '';
+        document.getElementById('item-img').value = '';
+        showTab('my-items');
+        renderMyItems();
+    }
+
+    // ОТОБРАЖЕНИЕ МОИХ ТОВАРОВ
+    function renderMyItems() {
+        const cont = document.getElementById('my-listings-list');
+        const user = JSON.parse(localStorage.getItem('bloody_user'));
+        const market = JSON.parse(localStorage.getItem('global_market') || "[]");
+        const myItems = market.filter(i => i.owner === user.username);
+
+        cont.innerHTML = myItems.length ? myItems.map(item => `
+            <div class="list-item-custom">
+                <div class="d-flex align-items-center">
+                    <img src="${item.image}" class="item-preview">
+                    <div>
+                        <div class="fw-bold">${item.name}</div>
+                        <div class="text-muted small">Цена: ${item.price} ₽ | ${item.date}</div>
+                    </div>
+                </div>
+                <button class="btn btn-sm btn-outline-danger" onclick="deleteMyItem(${item.id})">Снять с продажи</button>
+            </div>
+        `).join('') : '<p class="text-muted p-3">Вы еще ничего не выставили.</p>';
+    }
+
+    function deleteMyItem(id) {
+        let market = JSON.parse(localStorage.getItem('global_market') || "[]");
+        market = market.filter(i => i.id !== id);
+        localStorage.setItem('global_market', JSON.stringify(market));
+        showToast("Товар удален");
+        renderMyItems();
+    }
+
+    function renderFavorites() {
+        const favData = JSON.parse(localStorage.getItem('favorites') || "[]");
+        document.getElementById('favorites-list').innerHTML = favData.length ? favData.map(item => `
+            <div class="list-item-custom">
+                <div class="d-flex align-items-center">
+                    <img src="${item.image}" class="item-preview">
+                    <span>${item.name}</span>
+                </div>
+                <button class="btn btn-sm text-danger" onclick="removeFav('${item.id}')"><i class="fas fa-trash"></i></button>
+            </div>
+        `).join('') : '<p class="p-3 text-muted">Пусто</p>';
+    }
+
+    function removeFav(id) {
+        let favs = JSON.parse(localStorage.getItem('favorites') || "[]");
+        favs = favs.filter(i => i.id !== id);
+        localStorage.setItem('favorites', JSON.stringify(favs));
+        renderFavorites();
+    }
+
+    function showTab(tabId, el) {
+        document.querySelectorAll('.tab-content').forEach(t => t.classList.add('d-none'));
+        document.querySelectorAll('.nav-link-custom').forEach(n => n.classList.remove('active'));
+        document.getElementById('tab-' + tabId).classList.remove('d-none');
+        if(el) el.classList.add('active');
+    }
+
+    function logout() {
+        localStorage.setItem('isLoggedIn', 'false');
+        window.location.href = 'siklo.html';
+    }
+
+    function updateProfile() {
+        let user = JSON.parse(localStorage.getItem('bloody_user'));
+        user.username = document.getElementById('new-username').value || user.username;
+        user.avatar = document.getElementById('new-avatar').value || user.avatar;
+        localStorage.setItem('bloody_user', JSON.stringify(user));
+        showToast("Сохранено!"); loadProfile();
+    }
+
+    function updatePassword() {
+        let user = JSON.parse(localStorage.getItem('bloody_user'));
+        if(document.getElementById('old-pass').value === user.password) {
+            user.password = document.getElementById('new-pass').value;
+            localStorage.setItem('bloody_user', JSON.stringify(user));
+            showToast("Пароль изменен!");
+        } else { showToast("Старый пароль неверен", "error"); }
+    }
+</script>
+</body>
+</html>

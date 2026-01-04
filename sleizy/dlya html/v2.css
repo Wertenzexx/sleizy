@@ -1,0 +1,489 @@
+/* Общие стили и переменные */
+        :root {
+            --primary-color: #e30707; /* Ярко-красный, как "Bloody" */
+            --secondary-color: #343a40; /* Темно-серый для фона */
+            --accent-color: #ffc107; /* Желтый для акцентов (например, кнопок) */
+            --text-light: #f8f9fa; /* Светлый текст */
+            --text-dark: #212529; /* Темный текст */
+            --card-bg: #ffffff; /* Фон карточек товаров */
+            --shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            --border-radius: 8px;
+        }
+
+        body {
+            font-family: 'Roboto', sans-serif; /* Более современный шрифт */
+            background-color: var(--secondary-color);
+            color: var(--text-dark);
+            line-height: 1.6;
+            margin: 0;
+            padding: 0;
+            overflow-x: hidden; /* Предотвращает горизонтальный скролл */
+        }
+
+        /* --- HEADER --- */
+        header {
+            box-shadow: var(--shadow);
+        }
+
+        .navbar {
+            background-color: var(--secondary-color) !important; /* Темный фон навбара */
+            padding: 15px 0;
+        }
+
+        .navbar-brand {
+            display: flex;
+            align-items: center;
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: var(--primary-color) !important;
+        }
+
+        .navbar-brand img {
+            height: 60px; /* Уменьшаем размер лого */
+            margin-right: 15px;
+            border-radius: 50%; /* Если лого круглое */
+            box-shadow: 0 0 10px rgba(227, 7, 7, 0.5); /* Подсветим лого */
+        }
+
+        .navbar-nav .nav-link {
+            color: var(--text-light) !important;
+            font-size: 1.1rem;
+            margin: 0 10px;
+            transition: color 0.3s ease;
+        }
+
+        .navbar-nav .nav-link:hover {
+                        color: var(--primary-color) !important;
+        }
+
+        /* Баланс и кнопка пополнения */
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            margin-left: auto; /* Прижимает к правому краю */
+        }
+        
+        #balance {
+            font-size: 1.4em;
+            color: var(--text-light);
+            font-weight: 500;
+            white-space: nowrap; /* Чтобы баланс не переносился */
+        }
+        #balanceValue {
+            color: var(--accent-color);
+            font-weight: bold;
+        }
+
+        #add-funds-btn {
+            background: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: var(--border-radius);
+            padding: 10px 20px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: background-color 0.3s ease, transform 0.2s ease;
+            white-space: nowrap;
+        }
+
+        #add-funds-btn:hover {
+            background-color: #a70505; /* Темнее красный */
+            transform: translateY(-2px);
+        }
+
+        /* --- MAIN CONTENT --- */
+        main {
+            padding: 40px 20px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        h1, h2 {
+            color: var(--primary-color);
+            text-align: center;
+            margin-bottom: 40px;
+            font-weight: 700;
+            font-size: 2.5rem;
+            letter-spacing: 1px;
+        }
+
+        .container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); /* Адаптивная сетка */
+            gap: 30px;
+            margin-bottom: 60px;
+        }
+
+        .product {
+            background-color: var(--card-bg);
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            color: var(--text-dark);
+            position: relative;
+        }
+
+        .product:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+        }
+
+        .product-image-container {
+            width: 100%;
+            height: 250px; /* Фиксированная высота для изображений */
+            overflow: hidden;
+            position: relative;
+            background-color: #f0f0f0; /* Заглушка, если нет изображения */
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .product-image {
+            width: 100%;
+            height: 100%;
+            object-fit: contain; /* Изображение будет вписываться, сохраняя пропорции */
+            display: block;
+            transition: transform 0.3s ease;
+        }
+
+        .product:hover .product-image {
+            transform: scale(1.05); /* Немного увеличиваем при наведении */
+        }
+
+        .discount-badge {
+            position: absolute;
+            top: 15px;
+            left: 15px;
+            background-color: var(--primary-color);
+            color: white;
+            padding: 5px 10px;
+            border-radius: 5px;
+            font-weight: bold;
+            font-size: 0.9em;
+            z-index: 10;
+        }
+
+        .like-button {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background-color: rgba(255, 255, 255, 0.8);
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 1.5em;
+            cursor: pointer;
+            transition: background-color 0.3s ease, color 0.3s ease;
+            color: #ccc; /* Серый по умолчанию */
+            z-index: 10;
+        }
+
+        .like-button:hover {
+            background-color: rgba(255, 255, 255, 1);
+            color: var(--primary-color); /* Красное сердце при наведении */
+        }
+
+        .like-button.liked {
+            color: var(--primary-color); /* Красное, если уже лайкнуто */
+            background-color: rgba(255, 255, 255, 0.9);
+        }
+
+        .product-title {
+            font-size: 1.6rem;
+            color: var(--primary-color);
+            margin: 20px 15px 10px;
+            font-weight: 600;
+        }
+
+        .product-description {
+            font-size: 0.95rem;
+            color: #6c757d;
+            padding: 0 15px;
+            flex-grow: 1; /* Описание займет доступное место */
+        }
+
+        .product-price {
+            padding: 15px;
+            font-size: 1.3rem;
+            display: flex;
+            flex-wrap: wrap; /* Для мобильных */
+            align-items: center;
+            justify-content: flex-start; /* Выравнивание цен */
+            margin-top: auto; /* Прижимает цену к низу */
+        }
+
+        .original-price {
+            text-decoration: line-through;
+            color: #6c757d;
+            font-size: 0.9em;
+            margin-right: 10px;
+        }
+
+        .discounted-price {
+            color: var(--primary-color);
+            font-weight: bold;
+            font-size: 1.2em;
+        }
+
+        .product-actions {
+            padding: 15px;
+            display: flex;
+            flex-wrap: wrap; /* Кнопки будут переноситься */
+            gap: 10px; /* Отступ между кнопками */
+            justify-content: center;
+            margin-top: 10px;
+        }
+
+        .add-to-cart-btn {
+            background-color: var(--accent-color);
+            color: var(--text-dark);
+            border: none;
+            border-radius: var(--border-radius);
+            padding: 12px 20px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: background-color 0.3s ease, transform 0.2s ease;
+            flex: 1; /* Кнопки будут равномерно распределяться */
+            min-width: 120px; /* Минимальная ширина для каждой кнопки */
+        }
+
+        .add-to-cart-btn:hover {
+            background-color: #e0a800;
+            transform: translateY(-2px);
+        }
+
+        /* --- КОРЗИНА --- */
+        #cart-section {
+            background-color: var(--card-bg);
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+            padding: 30px;
+            margin-top: 60px;
+            margin-bottom: 60px;
+        }
+        #cart-section h2 {
+            font-size: 2rem;
+            margin-top: 0;
+            margin-bottom: 25px;
+            color: var(--secondary-color);
+        }
+        #cart-items {
+            list-style: none;
+            padding: 0;
+            margin-bottom: 25px;
+        }
+        #cart-items li {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 0;
+            border-bottom: 1px dashed #eee;
+            color: var(--text-dark);
+        }
+        #cart-items li:last-child {
+            border-bottom: none;
+        }
+        #cart-items button {
+            background-color: #dc3545; /* Красная кнопка "Удалить" */
+            color: white;
+            border: none;
+            border-radius: 5px;
+            padding: 5px 10px;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+        }
+        #cart-items button:hover {
+            background-color: #c82333;
+        }
+        #cart-total {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: var(--primary-color);
+            display: block;
+            text-align: right;
+            margin-top: 20px;
+        }
+        #checkout-btn {
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: var(--border-radius);
+            padding: 15px 30px;
+            font-size: 1.2rem;
+            cursor: pointer;
+            transition: background-color 0.3s ease, transform 0.2s ease;
+            width: 100%;
+            margin-top: 30px;
+        }
+        #checkout-btn:hover {
+            background-color: #a70505;
+            transform: translateY(-2px);
+        }
+
+        /* --- ВЫСТАВЛЕННЫЕ ТОВАРЫ (если они будут отдельно) --- */
+        #productContainer {
+            margin-top: 40px;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+        }
+
+        /* --- ГАЛЕРЕЯ --- */
+        #gallery {
+            background-color: var(--card-bg);
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+            padding: 30px;
+            margin-top: 60px;
+            margin-bottom: 60px;
+            text-align: center;
+            max-width: 1200px; /* Ограничим ширину */
+            margin-left: auto;
+            margin-right: auto;
+        }
+        #gallery h2 {
+            color: var(--secondary-color);
+        }
+        .gallery {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin-top: 30px;
+        }
+        .gallery img {
+            width: 100%;
+            height: 150px;
+            object-fit: cover;
+            border-radius: var(--border-radius);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s ease;
+        }
+        .gallery img:hover {
+            transform: scale(1.05);
+        }
+
+        /* --- FOOTER --- */
+        footer {
+            background-color: var(--secondary-color);
+            color: var(--text-light);
+            padding: 40px 20px;
+            text-align: center;
+            box-shadow: 0 -4px 15px rgba(0, 0, 0, 0.2);
+        }
+        footer h2 {
+            color: var(--primary-color);
+            margin-bottom: 25px;
+        }
+        footer .btn-warning {
+            background-color: var(--accent-color) !important;
+            border-color: var(--accent-color) !important;
+            color: var(--text-dark) !important;
+            padding: 10px 25px;
+            font-size: 1.1rem;
+            transition: background-color 0.3s ease;
+        }
+        footer .btn-warning:hover {
+            background-color: #e0a800 !important;
+            border-color: #e0a800 !important;
+        }
+
+        /* --- MODAL --- */
+        .modal-content {
+            background-color: var(--card-bg);
+            color: var(--text-dark);
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+        }
+        .modal-header {
+            border-bottom: 1px solid #eee;
+        }
+        .modal-title {
+            color: var(--secondary-color);
+        }
+        .modal-body p {
+            margin-bottom: 10px;
+        }
+        .modal-body a {
+            color: var(--primary-color);
+            text-decoration: none;
+        }
+        .modal-body a:hover {
+            text-decoration: underline;
+        }
+        .modal-footer {
+            border-top: 1px solid #eee;
+            justify-content: center;
+        }
+        .vk.btn {
+            background-color: #4c75a3; /* Цвет ВКонтакте */
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 5px;
+            text-decoration: none;
+            margin-left: 10px;
+            transition: background-color 0.3s ease;
+        }
+        .vk.btn:hover {
+            background-color: #3b5d8a;
+        }
+
+        /* --- Адаптивность для меньших экранов --- */
+        @media (max-width: 992px) {
+            .navbar-brand img {
+                height: 50px;
+            }
+            .navbar-brand {
+                font-size: 1.5rem;
+            }
+            .navbar-nav .nav-link {
+                margin: 5px 0;
+                text-align: center;
+            }
+            .header-actions {
+                flex-direction: column;
+                width: 100%;
+                margin-top: 15px;
+            }
+            #balance {
+                margin-bottom: 10px;
+            }
+            #add-funds-btn {
+                width: 100%;
+                max-width: 200px; /* Ограничим ширину на мобильных */
+            }
+            h1, h2 {
+                font-size: 2rem;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                grid-template-columns: 1fr; /* Один товар в ряд на мобильных */
+            }
+            .product-image-container {
+                height: 200px;
+            }
+            .product-title {
+                font-size: 1.4rem;
+            }
+            .product-price {
+                font-size: 1.2rem;
+            }
+            .add-to-cart-btn {
+                flex: none; /* Убираем flex, чтобы они не растягивались на 100% */
+                width: 100%; /* Каждая кнопка на своей строке */
+            }
+            .gallery {
+                grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
+            }
+        }
+        

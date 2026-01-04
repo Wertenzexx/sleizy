@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bloody — Вход и Регистрация</title>
+    <style>
+        :root {
+            --primary: #e30707;
+            --dark: #111;
+            --bg: #f4f4f9;
+        }
+        body {
+            font-family: 'Inter', Arial, sans-serif;
+            background-color: var(--bg);
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+        }
+        
+        .container {
+            width: 100%;
+            max-width: 400px;
+            padding: 20px;
+        }
+        
+        .auth-card {
+            background: #fff;
+            padding: 0;
+            border-radius: 12px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+            border-top: 4px solid var(--primary);
+            overflow: hidden;
+        }
+
+        /* Вкладки переключения */
+        .auth-tabs {
+            display: flex;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .tab-btn {
+            flex: 1;
+            padding: 15px;
+            border: none;
+            background: #f9f9f9;
+            cursor: pointer;
+            font-weight: 700;
+            font-size: 14px;
+            color: #888;
+            transition: 0.3s;
+            text-transform: uppercase;
+        }
+
+        .tab-btn.active {
+            background: #fff;
+            color: var(--primary);
+            border-bottom: 2px solid var(--primary);
+        }
+
+        .form-content {
+            padding: 30px;
+        }
+        
+        h2 {
+            text-align: center;
+            margin-bottom: 25px;
+            color: var(--dark);
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-top: 0;
+        }
+        
+        .form-group {
+            margin-bottom: 18px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            font-size: 14px;
+            color: #555;
+        }
+        
+        input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            box-sizing: border-box;
+            transition: 0.3s;
+        }
+        
+        input:focus {
+            border-color: var(--primary);
+            outline: none;
+                        box-shadow: 0 0 0 3px rgba(227, 7, 7, 0.1);
+        }
+        
+        button {
+            width: 100%;
+            padding: 12px;
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 700;
+            transition: 0.3s;
+            margin-top: 10px;
+        }
+        
+        button:hover {
+            background-color: #c40606;
+            transform: translateY(-1px);
+        }
+        
+        .auth-links {
+            margin-top: 20px;
+            text-align: center;
+        }
+        
+        .auth-links a {
+            color: var(--primary);
+            text-decoration: none;
+            display: block;
+            margin: 12px 0;
+            font-size: 14px;
+            font-weight: 600;
+        }
+        
+        .auth-links a:hover {
+            text-decoration: underline;
+        }
+        
+        .btn-social {
+            display: block;
+            padding: 10px;
+            margin: 8px 0;
+            text-align: center;
+            border-radius: 6px;
+            color: white !important;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 14px;
+        }
+        
+        .vk { background-color: #4a76a8; }
+        .telegram { background-color: #0088cc; }
+        
+        .auth-message {
+            padding: 12px;
+            margin-top: 20px;
+            border-radius: 8px;
+            display: none;
+            text-align: center;
+            font-weight: 600;
+        }
+        
+        .success { background-color: #dff0d8; color: #3c763d; border: 1px solid #d6e9c6; }
+        .error { background-color: #f2dede; color: #a94442; border: 1px solid #ebccd1; }
+
+        .fade-in {
+            animation: fadeIn 0.4s ease-in-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .hidden { display: none; }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <div class="auth-card">
+            <!-- Кнопки переключения -->
+            <div class="auth-tabs">
+                <button class="tab-btn active" id="tabLogin">Вход</button>
+                <button class="tab-btn" id="tabRegister">Регистрация</button>
+            </div>
+
+            <div class="form-content">
+                <!-- БЛОК АВТОРИЗАЦИИ -->
+                <div id="loginFormContainer" class="fade-in">
+                    <h2>Авторизация</h2>
+                    <form id="loginForm">
+                        <div class="form-group">
+                            <label>Имя пользователя</label>
+                            <input type="text" id="loginUsername" required placeholder="Введите логин">
+                        </div>
+
+                        <div class="form-group">
+                            <label>Пароль</label>
+                            <input type="password" id="loginPassword" required placeholder="******">
+                        </div>
+
+                        <div class="form-group">
+                            <label>Код подтверждения</label>
+                            <input type="text" id="loginCode" required placeholder="0000">
+                        </div>
+
+                        <button type="submit">ВОЙТИ</button>
+
+                        <div class="auth-links">
+                            <a href="#" id="getCodeButton" style="color: #555;">Получить код</a>
+                            <a href="https://vk.com/" class="vk btn-social">Вход через VK</a>
+                            <a href="https://web.telegram.org/" class="telegram btn-social">Вход через Telegram</a>
+                        </div>
+                        </form>
+                </div>
+
+                <!-- БЛОК РЕГИСТРАЦИИ -->
+                <div id="registerFormContainer" class="fade-in hidden">
+                    <h2>Регистрация</h2>
+                    <form id="registerForm">
+                        <div class="form-group">
+                            <label>Придумайте имя</label>
+                            <input type="text" id="registerUsername" required placeholder="Минимум 3 символа">
+                        </div>
+
+                        <div class="form-group">
+                            <label>Придумайте пароль</label>
+                            <input type="password" id="registerPassword" required placeholder="Минимум 6 символов">
+                        </div>
+
+                        <div class="form-group">
+                            <label>Повторите пароль</label>
+                            <input type="password" id="confirmPassword" required placeholder="******">
+                        </div>
+
+                        <button type="submit" style="background: #111;">СОЗДАТЬ АККАУНТ</button>
+                    </form>
+                </div>
+
+                <!-- Сообщения об ошибках/успехе -->
+                <div id="authMessage" class="auth-message"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const loginContainer = document.getElementById('loginFormContainer');
+        const registerContainer = document.getElementById('registerFormContainer');
+        const authMessage = document.getElementById('authMessage');
+        
+        const tabLogin = document.getElementById('tabLogin');
+        const tabRegister = document.getElementById('tabRegister');
+
+        // Функция переключения на ВХОД
+        function showLogin() {
+            loginContainer.classList.remove('hidden');
+            registerContainer.classList.add('hidden');
+            tabLogin.classList.add('active');
+            tabRegister.classList.remove('active');
+            hideMessage();
+        }
+
+        // Функция переключения на РЕГИСТРАЦИЮ
+        function showRegister() {
+            loginContainer.classList.add('hidden');
+            registerContainer.classList.remove('hidden');
+            tabRegister.classList.add('active');
+            tabLogin.classList.remove('active');
+            hideMessage();
+        }
+
+        tabLogin.onclick = showLogin;
+        tabRegister.onclick = showRegister;
+
+        function showMessage(msg, type) {
+            authMessage.textContent = msg;
+            authMessage.className = `auth-message ${type} fade-in`;
+            authMessage.style.display = 'block';
+        }
+
+        function hideMessage() { 
+            authMessage.style.display = 'none'; 
+        }
+
+        // ЛОГИКА РЕГИСТРАЦИИ
+        document.getElementById('registerForm').onsubmit = function(e) {
+            e.preventDefault();
+            const user = document.getElementById('registerUsername').value;
+            const pass = document.getElementById('registerPassword').value;
+            const conf = document.getElementById('confirmPassword').value;
+
+            if(pass !== conf) {
+                showMessage("Пароли не совпадают!", "error");
+                return;
+            }
+
+            if(pass.length < 6) {
+                showMessage("Пароль слишком короткий!", "error");
+                return;
+            }
+
+            const userData = { username: user, password: pass };
+            localStorage.setItem('bloody_user', JSON.stringify(userData));
+            
+            showMessage("Регистрация успешна! Теперь войдите.", "success");
+            setTimeout(showLogin, 1500);
+        };
+
+        // ЛОГИКА ВХОДА
+        document.getElementById('loginForm').onsubmit = function(e) {
+            e.preventDefault();
+            const user = document.getElementById('loginUsername').value;
+            const pass = document.getElementById('loginPassword').value;
+            const code = document.getElementById('loginCode').value;
+
+            const storedUser = JSON.parse(localStorage.getItem('bloody_user'));
+            const lastCode = localStorage.getItem('last_code');
+
+            if(storedUser && storedUser.username === user && storedUser.password === pass) {
+                if(code === lastCode) {
+                    showMessage("Вход выполнен! Перенаправление...", "success");
+                    localStorage.setItem('isLoggedIn', 'true');
+                    setTimeout(() => window.location.href = 'profile.html', 1000);
+                } else {
+                    showMessage("Неверный код подтверждения!", "error");
+                }
+            } else {
+                showMessage("Неверный логин или пароль!", "error");
+            }
+        };
+
+        // КОД ПОДТВЕРЖДЕНИЯ
+        document.getElementById('getCodeButton').onclick = function(e) {
+            e.preventDefault();
+            const code = Math.floor(1000 + Math.random() * 9000);
+            localStorage.setItem('last_code', code.toString());
+            alert("Ваш секретный код: " + code);
+        };
+    </script>
+</body>
+</html>
